@@ -5,6 +5,7 @@ import MonthlyChart from "../monthly-chart";
 import { memo, useMemo } from "react";
 import { TransactionType } from "@/types";
 import { getTransactionType, transactionTotals } from "@/utils/transactionTypes";
+import sortTransactionsByDate from "@/utils/sortTransactionsByDate";
 
 function MonthlyBudget({
   transactions,
@@ -41,9 +42,7 @@ function MonthlyBudget({
     ];
   }, [monthlyChartData]);
 
-  const sortedTransactions = useMemo(() => [...transactions].sort(
-    (a, b) => new Date(a.transactionDate).getTime() - new Date(b.transactionDate).getTime()
-  ), [transactions]);
+  const sortedTransactions = useMemo(() => sortTransactionsByDate(transactions), [transactions]);
 
   if (transactions.length <= 0) return null;
 

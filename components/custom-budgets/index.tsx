@@ -10,6 +10,7 @@ import BudgetInputForm from "../budget-input-form";
 import MonthlyBudgetItem from "../monthly-budget-item";
 import CurrencySelect from "../currency-select";
 import DownloadTransactionsCsv from "../download-transactions-csv";
+import sortTransactionsByDate from "@/utils/sortTransactionsByDate";
 import MonthlyChart from "../monthly-chart";
 import BudgetCurrency from "./budget-currency";
 
@@ -205,6 +206,7 @@ export default function CustomBudgets({ defaultCurrency = "USD" }: { defaultCurr
   const visibleBudgets = budgets.filter((budget) => !!budget.archived === showArchived && budget.name.toLowerCase().includes(search.trim().toLowerCase()));
   const target = budgets.find((budget) => budget._id === selected)?.target;
   const currency = budgets.find((budget) => budget._id === selected)?.currency || "USD";
+  const sortedTransactions = useMemo(() => sortTransactionsByDate(transactions ?? []), [transactions]);
   const totals = transactionTotals(transactions ?? []);
   const expense = totals.expenses;
   useEffect(() => {
@@ -339,7 +341,7 @@ export default function CustomBudgets({ defaultCurrency = "USD" }: { defaultCurr
                 {transactions.length === 0 ? <p className="rounded-xl bg-neutral-800/50 p-6 text-neutral-400">No transactions yet. Add your first expense using the form above.</p> : <>
                   <div className="flex flex-wrap">
                     <div className="lg:w-3/5 w-full lg:mb-0 mb-4">
-                      {transactions.map((transaction) => <MonthlyBudgetItem expensesOnly key={transaction._id} transaction={transaction} currency={currency} onUpdate={updateTransaction} onDelete={deleteTransaction} />)}
+                      {sortedTransactions.map((transaction) => <MonthlyBudgetItem expensesOnly key={transaction._id} transaction={transaction} currency={currency} onUpdate={updateTransaction} onDelete={deleteTransaction} />)}
                     </div>
                     <div className="lg:w-2/5 w-full min-w-0" role="region" aria-label="Expenses by category">
                       {expenseChart.series.length > 0 ? (
