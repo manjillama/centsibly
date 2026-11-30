@@ -38,6 +38,26 @@ function MonthlyBudgetItem({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const deleteDialog = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!confirmingDelete || deleting) return;
+
+    function dismissOnOutsideInteraction(event: Event) {
+      if (event.target instanceof Node && !deleteDialog.current?.contains(event.target)) {
+        setConfirmingDelete(false);
+        setDeleteError("");
+      }
+    }
+
+    // Safari can blur the focused control before a tap on another button fires click.
+    document.addEventListener("pointerdown", dismissOnOutsideInteraction, true);
+    document.addEventListener("focusin", dismissOnOutsideInteraction);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOnOutsideInteraction, true);
+      document.removeEventListener("focusin", dismissOnOutsideInteraction);
+    };
+  }, [confirmingDelete, deleting]);
 
   async function handleDelete() {
     setDeleting(true);
@@ -166,11 +186,11 @@ function MonthlyBudgetItem({
         </svg>
       </button>}
       {confirmingDelete && <div
+        ref={deleteDialog}
         className="absolute right-1 top-1 z-20 w-60 max-w-[calc(100%-0.5rem)] rounded-xl border border-neutral-600 bg-neutral-800 p-3 shadow-xl"
         role="dialog"
         aria-label="Confirm transaction deletion"
         onKeyDown={(event) => { if (event.key === "Escape" && !deleting) { setConfirmingDelete(false); setDeleteError(""); } }}
-        onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null) && !deleting) { setConfirmingDelete(false); setDeleteError(""); } }}
       >
           <p className="text-sm font-medium">Delete this transaction?</p>
           <p className="mt-1 truncate text-xs text-neutral-400">{transaction.title}</p>
